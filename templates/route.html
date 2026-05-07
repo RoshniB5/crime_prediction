@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Route Analysis — CrimeScope</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}"/>
+</head>
+<body class="result-body">
+ 
+  <div class="grid-bg"></div>
+ 
+  <header class="site-header">
+    <a href="/" class="logo-mark">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">CRIME<em>SCOPE</em></span>
+    </a>
+    <div class="breadcrumb">HOME → <strong>ROUTE ANALYSIS</strong></div>
+  </header>
+ 
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loader-inner">
+      <div class="loader-ring"></div>
+      <div class="loader-text">SCANNING ROUTE…</div>
+      <div class="loader-sub">Evaluating every segment</div>
+    </div>
+  </div>
+ 
+  <!-- Main content -->
+  <main class="results-main" id="results-main" style="display:none;">
+ 
+    <!-- Route header -->
+    <div class="results-topbar route-topbar">
+      <div class="route-header-labels">
+        <div class="route-from"><span class="rh-tag">FROM</span><span class="rh-place" id="rh-start">—</span></div>
+        <div class="route-arrow-big">→</div>
+        <div class="route-to"><span class="rh-tag">TO</span><span class="rh-place" id="rh-end">—</span></div>
+      </div>
+      <a href="/" class="btn-ghost">← NEW SEARCH</a>
+    </div>
+ 
+    <!-- Overall risk banner -->
+    <div class="risk-banner" id="risk-banner">
+      <span class="rb-label">OVERALL ROUTE RISK</span>
+      <span class="rb-value" id="rb-value">—</span>
+      <span class="rb-desc" id="rb-desc">—</span>
+    </div>
+ 
+    <!-- Two-column layout: map + sidebar -->
+    <div class="route-layout">
+ 
+      <!-- Map -->
+      <div class="map-container route-map-container">
+        <div class="map-label">ROUTE RISK CORRIDOR</div>
+        <div class="map-sublabel">Colour gradient from start → destination shows crime risk</div>
+        <div id="route-map" class="leaflet-map"></div>
+        <div class="map-legend">
+          <span class="leg-item"><span class="leg-dot high"></span> High Risk</span>
+          <span class="leg-item"><span class="leg-dot medium"></span> Medium Risk</span>
+          <span class="leg-item"><span class="leg-dot low"></span> Low Risk</span>
+        </div>
+      </div>
+ 
+      <!-- Side panel -->
+      <div class="side-panel route-side">
+ 
+        <!-- Hotspot cards -->
+        <div class="panel-block">
+          <div class="panel-title">⚠ TOP DANGER HOTSPOTS</div>
+          <div id="hotspot-list" class="hotspot-list">
+            <div class="hs-empty">No high-risk zones detected.</div>
+          </div>
+        </div>
+ 
+        <!-- Route segment table -->
+        <div class="panel-block">
+          <div class="panel-title">ROUTE SEGMENT BREAKDOWN</div>
+          <div class="segment-table-wrap">
+            <table class="segment-table" id="segment-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>LOCATION</th>
+                  <th>CRIME</th>
+                  <th>RISK</th>
+                </tr>
+              </thead>
+              <tbody id="segment-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+ 
+        <!-- Safety advice -->
+        <div class="panel-block">
+          <div class="panel-title">ROUTE ADVISORY</div>
+          <div class="advisory-text" id="route-advisory">—</div>
+        </div>
+ 
+      </div>
+    </div>
+ 
+  </main>
+ 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const start  = params.get('start') || '';
+    const end    = params.get('end')   || '';
+ 
+    const advisories = {
+      High:   "🚨 HIGH RISK CORRIDOR: This route passes through multiple high-risk zones. Consider an alternative path. If unavoidable, travel during daytime, use main roads, and avoid stopping in flagged areas.",
+      Medium: "⚡ MODERATE RISK ROUTE: Some segments show elevated crime levels. Stay on well-trafficked streets, keep valuables secured, and remain alert, especially after dark.",
+      Low:    "✅ RELATIVELY SAFE ROUTE: Crime density along this route is generally low. Standard safety precautions are sufficient."
+    };
+ 
+    const colorMap = { High: '#ff3b3b', Medium: '#ff9f43', Low: '#26de81' };
+ 
+    async function loadData() {
+      try {
+        const res  = await fetch('/api/predict/route', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ start, end })
+        });
+        const data = await res.json();
+ 
+        if (data.error) { alert(data.error); window.location.href='/'; return; }
+ 
+        // Header
+        document.getElementById('rh-start').textContent = data.start.toUpperCase();
+        document.getElementById('rh-end').textContent   = data.end.toUpperCase();
+ 
+        // Risk banner
+        const rb = document.getElementById('risk-banner');
+        rb.classList.add('risk-' + data.overall_risk.toLowerCase());
+        document.getElementById('rb-value').textContent = data.overall_risk.toUpperCase();
+        document.getElementById('rb-desc').textContent  =
+          data.overall_risk === 'High'   ? 'Exercise extreme caution on this route.' :
+          data.overall_risk === 'Medium' ? 'Moderate awareness recommended.' :
+                                           'Route appears generally safe.';
+ 
+        // Advisory
+        document.getElementById('route-advisory').textContent = advisories[data.overall_risk] || advisories.Low;
+ 
+        // Hotspots
+        const hsList = document.getElementById('hotspot-list');
+        if (data.risky_spots.length > 0) {
+          hsList.innerHTML = '';
+          data.risky_spots.forEach((hs, i) => {
+            hsList.innerHTML += `
+              <div class="hs-card risk-${hs.risk.toLowerCase()}">
+                <div class="hs-num">${String(i+1).padStart(2,'0')}</div>
+                <div class="hs-info">
+                  <div class="hs-name">${hs.name}</div>
+                  <div class="hs-meta">${hs.crime} · <span class="risk-${hs.risk.toLowerCase()}">${hs.risk} Risk</span></div>
+                </div>
+                <div class="hs-dot risk-dot-${hs.risk.toLowerCase()}">●</div>
+              </div>`;
+          });
+        }
+ 
+        // Segment table
+        const tbody = document.getElementById('segment-tbody');
+        data.route_points.forEach((pt, i) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="seg-num">${String(i+1).padStart(2,'0')}</td>
+            <td class="seg-name">${pt.name}</td>
+            <td class="seg-crime">${pt.crime}</td>
+            <td class="seg-risk risk-${pt.risk.toLowerCase()}">${pt.risk}</td>`;
+          tbody.appendChild(tr);
+        });
+ 
+        // Show
+        document.getElementById('loading-overlay').style.display = 'none';
+        document.getElementById('results-main').style.display    = 'block';
+ 
+        buildMap(data);
+ 
+      } catch(err) {
+        console.error(err);
+        alert('Failed to load route analysis. Is Flask running?');
+      }
+    }
+ 
+    function buildMap(data) {
+      const midLat = (data.start_coords.lat + data.end_coords.lat) / 2;
+      const midLon = (data.start_coords.lon + data.end_coords.lon) / 2;
+ 
+      const map = L.map('route-map').setView([midLat, midLon], 12);
+ 
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '© OpenStreetMap © CartoDB', maxZoom: 18
+      }).addTo(map);
+ 
+      const latLngs = data.route_points.map(p => [p.lat, p.lon]);
+ 
+      // Coloured segments
+      for (let i = 0; i < data.route_points.length - 1; i++) {
+        const a = data.route_points[i];
+        const b = data.route_points[i + 1];
+        L.polyline([[a.lat, a.lon],[b.lat, b.lon]], {
+          color: colorMap[a.risk] || '#aaa',
+          weight: 5,
+          opacity: 0.85
+        }).addTo(map);
+      }
+ 
+      // Risk circles at each point
+      data.route_points.forEach((pt, i) => {
+        L.circleMarker([pt.lat, pt.lon], {
+          radius: pt.risk === 'High' ? 9 : 6,
+          color: colorMap[pt.risk],
+          fillColor: colorMap[pt.risk],
+          fillOpacity: 0.7,
+          weight: 1
+        }).bindTooltip(`<b>${pt.name}</b><br>${pt.crime} · ${pt.risk} Risk`, {
+          permanent: false
+        }).addTo(map);
+      });
+ 
+      // Start / End markers
+      const startIcon = makeLabel('S', '#1dd1a1');
+      const endIcon   = makeLabel('E', '#ff6b6b');
+      L.marker([data.start_coords.lat, data.start_coords.lon], { icon: startIcon })
+        .addTo(map).bindPopup('<b>START:</b> ' + data.start);
+      L.marker([data.end_coords.lat, data.end_coords.lon], { icon: endIcon })
+        .addTo(map).bindPopup('<b>END:</b> ' + data.end);
+ 
+      map.fitBounds(L.latLngBounds(latLngs), { padding: [30, 30] });
+    }
+ 
+    function makeLabel(letter, color) {
+      return L.divIcon({
+        className: '',
+        html: `<div style="
+          background:${color};color:#0a0a0f;font-family:'Bebas Neue',sans-serif;
+          font-size:13px;width:26px;height:26px;border-radius:50%;
+          display:flex;align-items:center;justify-content:center;
+          box-shadow:0 0 10px ${color}88;border:2px solid ${color};">${letter}</div>`,
+        iconSize: [26, 26], iconAnchor: [13, 13]
+      });
+    }
+ 
+    loadData();
+  </script>
+</body>
+</html>

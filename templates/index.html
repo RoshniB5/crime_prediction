@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CrimeScope — Predictive Crime Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Exo+2:wght@300;400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:      #06060e;
+  --bg2:     #0d0d1f;
+  --cyan:    #00f5ff;
+  --magenta: #ff2d78;
+  --yellow:  #ffe500;
+  --green:   #00ff88;
+  --orange:  #ff6b00;
+  --white:   #ffffff;
+  --dim:     rgba(255,255,255,0.38);
+  --fd:      'Black Ops One', sans-serif;
+  --fb:      'Exo 2', sans-serif;
+  --fm:      'Share Tech Mono', monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--white);font-family:var(--fb);min-height:100vh;overflow-x:hidden;}
+ 
+/* BG */
+.bg-wrap{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,245,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,.06) 1px,transparent 1px);background-size:52px 52px;animation:gridMove 20s linear infinite;}
+@keyframes gridMove{to{background-position:52px 52px;}}
+.bg-g1{position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(0,245,255,.12) 0%,transparent 70%);top:-200px;left:-150px;animation:f1 8s ease-in-out infinite;}
+.bg-g2{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(255,45,120,.10) 0%,transparent 70%);bottom:-100px;right:-100px;animation:f2 10s ease-in-out infinite;}
+.bg-g3{position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(255,229,0,.07) 0%,transparent 70%);top:40%;left:50%;transform:translate(-50%,-50%);animation:f3 12s ease-in-out infinite;}
+@keyframes f1{0%,100%{transform:translate(0,0);}50%{transform:translate(40px,30px);}}
+@keyframes f2{0%,100%{transform:translate(0,0);}50%{transform:translate(-30px,-40px);}}
+@keyframes f3{0%,100%{transform:translate(-50%,-50%);}50%{transform:translate(-50%,-42%);}}
+ 
+/* HEADER */
+.site-header{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;border-bottom:1px solid rgba(0,245,255,.18);background:rgba(6,6,14,.75);backdrop-filter:blur(12px);}
+.logo-mark{display:flex;align-items:center;gap:12px;}
+.logo-hex{width:38px;height:38px;background:linear-gradient(135deg,var(--cyan),var(--magenta));clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:15px;color:#06060e;animation:hpulse 3s ease-in-out infinite;}
+@keyframes hpulse{0%,100%{box-shadow:0 0 0 0 rgba(0,245,255,.4);}50%{box-shadow:0 0 0 10px rgba(0,245,255,0);}}
+.logo-text{font-family:var(--fd);font-size:24px;background:linear-gradient(90deg,var(--cyan),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo-text em{background:linear-gradient(90deg,var(--magenta),var(--yellow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-style:normal;}
+.htags{display:flex;gap:10px;}
+.htag{font-family:var(--fm);font-size:10px;letter-spacing:.12em;padding:4px 10px;border-radius:2px;border:1px solid;}
+.htag.t1{color:var(--cyan);border-color:rgba(0,245,255,.35);}
+.htag.t2{color:var(--magenta);border-color:rgba(255,45,120,.35);}
+.htag.t3{color:var(--yellow);border-color:rgba(255,229,0,.35);}
+ 
+/* HERO */
+.hero{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding:52px 40px 36px;text-align:center;}
+.eyebrow{font-family:var(--fm);font-size:11px;letter-spacing:.22em;color:var(--cyan);margin-bottom:22px;padding:6px 20px;border:1px solid rgba(0,245,255,.3);border-radius:2px;background:rgba(0,245,255,.05);animation:fadeUp .5s ease both;position:relative;overflow:hidden;}
+.eyebrow::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,245,255,.15),transparent);animation:shimmer 3s ease-in-out infinite;}
+@keyframes shimmer{to{left:200%;}}
+.hero-title{display:flex;flex-direction:column;font-family:var(--fd);line-height:.88;margin-bottom:32px;}
+.l1{font-size:clamp(52px,8vw,100px);color:rgba(255,255,255,.45);animation:fadeUp .6s .1s ease both;}
+.l2{font-size:clamp(78px,13vw,164px);background:linear-gradient(135deg,var(--cyan) 0%,#fff 40%,var(--magenta) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:fadeUp .6s .2s ease both;filter:drop-shadow(0 0 28px rgba(0,245,255,.4));}
+.l2 .dot{background:linear-gradient(135deg,var(--yellow),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.l3{font-size:clamp(20px,3vw,46px);color:rgba(255,255,255,.4);letter-spacing:.18em;animation:fadeUp .6s .3s ease both;}
+ 
+/* MODE SELECTOR */
+.mode-sel{width:100%;max-width:860px;animation:fadeUp .6s .45s ease both;}
+.mode-lbl{font-family:var(--fm);font-size:11px;letter-spacing:.18em;color:var(--dim);margin-bottom:16px;}
+.mode-cards{display:flex;gap:18px;margin-bottom:22px;}
+ 
+/* CARDS */
+.mode-card{flex:1;border-radius:10px;padding:26px 22px;cursor:pointer;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:rgba(13,13,31,.85);transition:transform .25s,border-color .25s,box-shadow .25s;text-align:left;}
+.mode-card:hover{transform:translateY(-4px);}
+#card-place{border-top:3px solid var(--cyan);}
+#card-place:hover,#card-place.active{border-color:var(--cyan);box-shadow:0 0 28px rgba(0,245,255,.2),inset 0 0 28px rgba(0,245,255,.04);}
+#card-route{border-top:3px solid var(--magenta);}
+#card-route:hover,#card-route.active{border-color:var(--magenta);box-shadow:0 0 28px rgba(255,45,120,.2),inset 0 0 28px rgba(255,45,120,.04);}
+.card-sweep{position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none;}
+#card-place .card-sweep{background:linear-gradient(135deg,rgba(0,245,255,.08),transparent 60%);}
+#card-route .card-sweep{background:linear-gradient(135deg,rgba(255,45,120,.08),transparent 60%);}
+.mode-card:hover .card-sweep,.mode-card.active .card-sweep{opacity:1;}
+.card-icon{width:50px;height:50px;margin-bottom:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+#card-place .card-icon{background:rgba(0,245,255,.12);color:var(--cyan);}
+#card-route .card-icon{background:rgba(255,45,120,.12);color:var(--magenta);}
+.card-icon svg{width:28px;height:28px;}
+.mode-card h3{font-family:var(--fd);font-size:19px;letter-spacing:.06em;margin-bottom:7px;}
+#card-place h3{color:var(--cyan);}
+#card-route h3{color:var(--magenta);}
+.mode-card p{font-size:13px;color:var(--dim);line-height:1.6;margin-bottom:14px;}
+.card-features{display:flex;flex-direction:column;gap:5px;}
+.card-features li{font-family:var(--fm);font-size:11px;padding-left:15px;position:relative;}
+#card-place .card-features li{color:rgba(0,245,255,.7);}
+#card-route .card-features li{color:rgba(255,45,120,.7);}
+.card-features li::before{content:'▸';position:absolute;left:0;}
+#card-place .card-features li::before{color:var(--cyan);}
+#card-route .card-features li::before{color:var(--magenta);}
+.card-cta{margin-top:18px;font-family:var(--fm);font-size:12px;letter-spacing:.1em;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:4px;transition:transform .15s;}
+#card-place .card-cta{background:rgba(0,245,255,.12);color:var(--cyan);border:1px solid rgba(0,245,255,.3);}
+#card-route .card-cta{background:rgba(255,45,120,.12);color:var(--magenta);border:1px solid rgba(255,45,120,.3);}
+.mode-card:hover .card-cta,.mode-card.active .card-cta{transform:translateX(3px);}
+ 
+/* INPUT ZONE */
+.input-zone{background:rgba(13,13,31,.92);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:26px;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s;pointer-events:none;}
+.input-zone.visible{opacity:1;transform:none;pointer-events:all;}
+.input-group{display:flex;flex-direction:column;gap:15px;}
+.route-divider{font-family:var(--fd);font-size:22px;text-align:center;background:linear-gradient(135deg,var(--cyan),var(--magenta));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.field-wrap{display:flex;flex-direction:column;gap:6px;}
+.field-wrap label{font-family:var(--fm);font-size:10px;letter-spacing:.16em;color:var(--dim);}
+.input-row{display:flex;gap:10px;}
+ 
+/* DROPDOWN WRAPPER */
+.dropdown-wrap{position:relative;flex:1;}
+input[type="text"]{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:13px 18px;color:var(--white);font-family:var(--fb);font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;}
+input[type="text"]:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,245,255,.12);}
+input[type="text"]::placeholder{color:rgba(255,255,255,.22);}
+ 
+/* DROPDOWN LIST */
+.dropdown-list{
+  display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:999;
+  background:#0f0f22;border:1px solid rgba(0,245,255,.25);border-radius:6px;
+  max-height:200px;overflow-y:auto;
+  box-shadow:0 8px 32px rgba(0,0,0,.6);
+}
+.dropdown-list.open{display:block;}
+.dropdown-item{
+  padding:11px 16px;font-size:13px;color:var(--white);cursor:pointer;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid rgba(255,255,255,.05);
+  transition:background .15s;
+}
+.dropdown-item:last-child{border-bottom:none;}
+.dropdown-item:hover,.dropdown-item.active-item{background:rgba(0,245,255,.08);}
+.dropdown-item .di-icon{font-size:15px;flex-shrink:0;}
+.dropdown-item .di-text{display:flex;flex-direction:column;}
+.dropdown-item .di-name{font-size:13px;color:var(--white);}
+.dropdown-item .di-sub{font-size:10px;color:var(--dim);font-family:var(--fm);}
+.dropdown-spinner{padding:12px 16px;font-family:var(--fm);font-size:11px;color:var(--cyan);letter-spacing:.1em;display:flex;align-items:center;gap:8px;}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(0,245,255,.3);border-top-color:var(--cyan);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+ 
+/* BUTTON */
+.btn-primary{background:linear-gradient(135deg,var(--cyan),#00aaff);color:#06060e;border:none;border-radius:6px;padding:13px 26px;font-family:var(--fm);font-size:12px;letter-spacing:.12em;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;transition:transform .15s,box-shadow .2s;box-shadow:0 0 18px rgba(0,245,255,.3);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 28px rgba(0,245,255,.5);}
+ 
+.error-msg{font-family:var(--fm);font-size:12px;color:var(--magenta);margin-top:8px;min-height:18px;transition:opacity .3s;}
+ 
+/* BOTTOM BAR */
+.bottom-bar{position:relative;z-index:2;display:flex;border-top:1px solid rgba(255,255,255,.07);background:rgba(6,6,14,.8);}
+.bstat{flex:1;display:flex;flex-direction:column;align-items:center;padding:15px 0;gap:3px;border-right:1px solid rgba(255,255,255,.07);}
+.bstat:last-child{border-right:none;}
+.bstat-num{font-family:var(--fm);font-size:13px;letter-spacing:.1em;font-weight:700;}
+.c1{color:var(--cyan);} .c2{color:var(--magenta);} .c3{color:var(--yellow);} .c4{color:var(--green);}
+.bstat-lbl{font-family:var(--fm);font-size:9px;letter-spacing:.1em;color:var(--dim);}
+ 
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:none;}}
+@media(max-width:720px){.mode-cards{flex-direction:column;}.site-header{padding:14px 20px;}.htags{display:none;}.hero{padding:36px 16px 24px;}}
+</style>
+</head>
+<body>
+ 
+<div class="bg-wrap">
+  <div class="bg-grid"></div>
+  <div class="bg-g1"></div>
+  <div class="bg-g2"></div>
+  <div class="bg-g3"></div>
+</div>
+ 
+<header class="site-header">
+  <div class="logo-mark">
+    <div class="logo-hex">C</div>
+    <span class="logo-text">CRIME<em>SCOPE</em></span>
+  </div>
+  <div class="htags">
+    <span class="htag t1">AI-POWERED</span>
+    <span class="htag t2">DEEP LEARNING</span>
+    <span class="htag t3">REAL-TIME</span>
+  </div>
+</header>
+ 
+<main class="hero">
+  <div class="eyebrow">⬡ PREDICTIVE CRIME INTELLIGENCE SYSTEM ⬡</div>
+ 
+  <h1 class="hero-title">
+    <span class="l1">KNOW THE</span>
+    <span class="l2">DANGER<span class="dot">.</span></span>
+    <span class="l3">BEFORE IT HAPPENS</span>
+  </h1>
+ 
+  <div class="mode-sel">
+    <div class="mode-lbl">— SELECT PREDICTION MODE —</div>
+ 
+    <div class="mode-cards">
+      <!-- Place Card -->
+      <div class="mode-card" id="card-place" onclick="selectMode('place')">
+        <div class="card-sweep"></div>
+        <div class="card-icon">
+          <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="22" r="8" stroke="currentColor" stroke-width="2"/><path d="M24 8C16.27 8 10 14.27 10 22c0 11 14 26 14 26s14-15 14-26c0-7.73-6.27-14-14-14z" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="22" r="3" fill="currentColor"/></svg>
+        </div>
+        <div class="card-body">
+          <h3>PLACE PREDICTION</h3>
+          <p>Analyse crime risk for a specific location. Get hotspot mapping, severity &amp; temporal patterns.</p>
+          <ul class="card-features">
+            <li>Crime type prediction</li>
+            <li>Risk level: High / Medium / Low</li>
+            <li>Peak crime time window</li>
+            <li>Area heatmap visualization</li>
+          </ul>
+        </div>
+        <div class="card-cta">ANALYSE PLACE →</div>
+      </div>
+ 
+      <!-- Route Card -->
+      <div class="mode-card" id="card-route" onclick="selectMode('route')">
+        <div class="card-sweep"></div>
+        <div class="card-icon">
+          <svg viewBox="0 0 48 48" fill="none"><circle cx="10" cy="38" r="5" stroke="currentColor" stroke-width="2"/><circle cx="38" cy="10" r="5" stroke="currentColor" stroke-width="2"/><path d="M10 33V20a8 8 0 0 1 8-8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M33 10h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="24" r="3" fill="currentColor" opacity="0.6"/></svg>
+        </div>
+        <div class="card-body">
+          <h3>ROUTE PREDICTION</h3>
+          <p>Evaluate the safety of a travel route between two points. Identify high-risk zones along your path.</p>
+          <ul class="card-features">
+            <li>Route-wide risk assessment</li>
+            <li>Top 3 danger hotspots</li>
+            <li>Per-segment crime type</li>
+            <li>Visual risk corridor map</li>
+          </ul>
+        </div>
+        <div class="card-cta">ANALYSE ROUTE →</div>
+      </div>
+    </div>
+ 
+    <!-- Input Zone -->
+    <div class="input-zone" id="input-zone">
+ 
+      <!-- Place Input -->
+      <div class="input-group" id="place-input" style="display:none;">
+        <div class="field-wrap">
+          <label>ENTER LOCATION</label>
+          <div class="input-row">
+            <div class="dropdown-wrap">
+              <input type="text" id="place-name" placeholder="e.g. Chicago Downtown, Lincoln Park…" autocomplete="off" oninput="onTypePlace(this.value)" onkeydown="onKeyPlace(event)"/>
+              <div class="dropdown-list" id="place-dropdown"></div>
+            </div>
+            <button class="btn-primary" onclick="goPlace()">
+              <span>PREDICT</span><span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Route Input -->
+      <div class="input-group" id="route-input" style="display:none;">
+        <div class="field-wrap">
+          <label>START POINT</label>
+          <div class="dropdown-wrap">
+            <input type="text" id="route-start" placeholder="e.g. O'Hare Airport, Chicago" autocomplete="off" oninput="onTypeRoute('start', this.value)" onkeydown="onKeyRoute('start', event)"/>
+            <div class="dropdown-list" id="start-dropdown"></div>
+          </div>
+        </div>
+        <div class="route-divider">↓</div>
+        <div class="field-wrap">
+          <label>DESTINATION</label>
+          <div class="input-row">
+            <div class="dropdown-wrap">
+              <input type="text" id="route-end" placeholder="e.g. Millennium Park, Chicago" autocomplete="off" oninput="onTypeRoute('end', this.value)" onkeydown="onKeyRoute('end', event)"/>
+              <div class="dropdown-list" id="end-dropdown"></div>
+            </div>
+            <button class="btn-primary" onclick="goRoute()">
+              <span>PREDICT</span><span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+ 
+      <div class="error-msg" id="error-msg"></div>
+    </div>
+  </div>
+</main>
+ 
+<div class="bottom-bar">
+  <div class="bstat"><span class="bstat-num c1">ANN</span><span class="bstat-lbl">NEURAL NETWORK</span></div>
+  <div class="bstat"><span class="bstat-num c2">KDE</span><span class="bstat-lbl">DENSITY MAPPING</span></div>
+  <div class="bstat"><span class="bstat-num c3">DBSCAN</span><span class="bstat-lbl">CLUSTERING</span></div>
+  <div class="bstat"><span class="bstat-num c4">spaCy</span><span class="bstat-lbl">NLP ANALYSIS</span></div>
+</div>
+ 
+<script>
+// ── Mode selection ────────────────────────────────────────────
+let selectedMode = null;
+function selectMode(mode) {
+  selectedMode = mode;
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('card-' + mode).classList.add('active');
+  document.getElementById('place-input').style.display = mode === 'place' ? 'block' : 'none';
+  document.getElementById('route-input').style.display = mode === 'route' ? 'flex' : 'none';
+  document.getElementById('input-zone').classList.add('visible');
+  document.getElementById('error-msg').textContent = '';
+  setTimeout(() => {
+    const f = document.getElementById(mode === 'place' ? 'place-name' : 'route-start');
+    if (f) f.focus();
+  }, 200);
+}
+ 
+// ── Nominatim autocomplete ────────────────────────────────────
+let timers = {};
+ 
+async function fetchSuggestions(query) {
+  if (!query || query.length < 3) return [];
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=6&addressdetails=1`;
+    const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+    return await res.json();
+  } catch { return []; }
+}
+ 
+function placeIcon(type) {
+  const icons = { city:'🏙', town:'🏘', village:'🏡', suburb:'🏢', neighbourhood:'📍',
+    airport:'✈', university:'🎓', hospital:'🏥', park:'🌳', road:'🛣', default:'📌' };
+  for (const k of Object.keys(icons)) if (type && type.includes(k)) return icons[k];
+  return icons.default;
+}
+ 
+function shortAddr(item) {
+  const a = item.address || {};
+  const parts = [a.suburb || a.neighbourhood, a.city || a.town || a.village, a.country].filter(Boolean);
+  return parts.slice(0,3).join(', ');
+}
+ 
+function renderDropdown(listEl, items, onSelect) {
+  if (!items.length) { listEl.classList.remove('open'); return; }
+  listEl.innerHTML = items.map((it, i) =>
+    `<div class="dropdown-item" data-idx="${i}" onmousedown="event.preventDefault()" onclick="selectItem(${i})">
+      <span class="di-icon">${placeIcon(it.type || it.class)}</span>
+      <span class="di-text">
+        <span class="di-name">${it.display_name.split(',')[0]}</span>
+        <span class="di-sub">${shortAddr(it)}</span>
+      </span>
+    </div>`
+  ).join('');
+  listEl.dataset.items = JSON.stringify(items.map(i => i.display_name.split(',')[0]));
+  listEl._onSelect = onSelect;
+  listEl.classList.add('open');
+}
+ 
+function selectItem(idx) {
+  // find open dropdown
+  document.querySelectorAll('.dropdown-list.open').forEach(dl => {
+    const items = JSON.parse(dl.dataset.items || '[]');
+    if (items[idx] !== undefined) {
+      if (dl._onSelect) dl._onSelect(items[idx]);
+      dl.classList.remove('open');
+    }
+  });
+}
+ 
+function closeAll() {
+  document.querySelectorAll('.dropdown-list').forEach(d => d.classList.remove('open'));
+}
+ 
+// ── Place input ───────────────────────────────────────────────
+function onTypePlace(val) {
+  clearTimeout(timers.place);
+  const dl = document.getElementById('place-dropdown');
+  if (val.length < 3) { dl.classList.remove('open'); return; }
+  dl.innerHTML = `<div class="dropdown-spinner"><span class="spin"></span> SEARCHING…</div>`;
+  dl.classList.add('open');
+  timers.place = setTimeout(async () => {
+    const results = await fetchSuggestions(val);
+    renderDropdown(dl, results, v => {
+      document.getElementById('place-name').value = v;
+    });
+  }, 350);
+}
+ 
+function onKeyPlace(e) {
+  if (e.key === 'Enter') { closeAll(); goPlace(); }
+  if (e.key === 'Escape') closeAll();
+}
+ 
+// ── Route inputs ──────────────────────────────────────────────
+function onTypeRoute(which, val) {
+  const id = which === 'start' ? 'start-dropdown' : 'end-dropdown';
+  const inputId = which === 'start' ? 'route-start' : 'route-end';
+  clearTimeout(timers[which]);
+  const dl = document.getElementById(id);
+  if (val.length < 3) { dl.classList.remove('open'); return; }
+  dl.innerHTML = `<div class="dropdown-spinner"><span class="spin"></span> SEARCHING…</div>`;
+  dl.classList.add('open');
+  timers[which] = setTimeout(async () => {
+    const results = await fetchSuggestions(val);
+    renderDropdown(dl, results, v => {
+      document.getElementById(inputId).value = v;
+    });
+  }, 350);
+}
+ 
+function onKeyRoute(which, e) {
+  if (e.key === 'Enter') { closeAll(); goRoute(); }
+  if (e.key === 'Escape') closeAll();
+}
+ 
+// ── Navigate ──────────────────────────────────────────────────
+function goPlace() {
+  const place = document.getElementById('place-name').value.trim();
+  if (!place) { showError('Please enter a location.'); return; }
+  closeAll();
+  window.location.href = '/place?place=' + encodeURIComponent(place);
+}
+ 
+function goRoute() {
+  const start = document.getElementById('route-start').value.trim();
+  const end   = document.getElementById('route-end').value.trim();
+  if (!start || !end) { showError('Please enter both start and destination.'); return; }
+  closeAll();
+  window.location.href = '/route?start=' + encodeURIComponent(start) + '&end=' + encodeURIComponent(end);
+}
+ 
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = msg;
+  el.style.opacity = '1';
+  setTimeout(() => el.style.opacity = '0', 3000);
+}
+ 
+// Close dropdowns on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('.dropdown-wrap')) closeAll();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+flask
+tensorflow
+scikit-learn
+pandas
+numpy
+geopy
+joblib
+openpyxl

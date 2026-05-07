@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Place Analysis — CrimeScope</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}"/>
+</head>
+<body class="result-body">
+ 
+  <div class="grid-bg"></div>
+ 
+  <!-- Header -->
+  <header class="site-header">
+    <a href="/" class="logo-mark">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">CRIME<em>SCOPE</em></span>
+    </a>
+    <div class="breadcrumb">HOME → <strong>PLACE ANALYSIS</strong></div>
+  </header>
+ 
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loader-inner">
+      <div class="loader-ring"></div>
+      <div class="loader-text">ANALYSING LOCATION…</div>
+      <div class="loader-sub">Running neural predictions</div>
+    </div>
+  </div>
+ 
+  <!-- Main content -->
+  <main class="results-main" id="results-main" style="display:none;">
+ 
+    <!-- Top bar with place + back -->
+    <div class="results-topbar">
+      <div class="place-label-wrap">
+        <span class="place-pin">◉</span>
+        <h1 class="place-title" id="place-title">—</h1>
+      </div>
+      <a href="/" class="btn-ghost">← NEW SEARCH</a>
+    </div>
+ 
+    <!-- Metric cards row -->
+    <div class="metric-strip">
+ 
+      <div class="metric-card" id="card-crime">
+        <div class="metric-icon">⚡</div>
+        <div class="metric-label">PREDICTED CRIME</div>
+        <div class="metric-value" id="val-crime">—</div>
+      </div>
+ 
+      <div class="metric-card" id="card-risk">
+        <div class="metric-icon" id="risk-icon">●</div>
+        <div class="metric-label">RISK SEVERITY</div>
+        <div class="metric-value" id="val-risk">—</div>
+      </div>
+ 
+      <div class="metric-card" id="card-time">
+        <div class="metric-icon">🕐</div>
+        <div class="metric-label">PEAK CRIME TIME</div>
+        <div class="metric-value" id="val-time">—</div>
+      </div>
+ 
+      <div class="metric-card" id="card-coords">
+        <div class="metric-icon">📍</div>
+        <div class="metric-label">COORDINATES</div>
+        <div class="metric-value" id="val-coords">—</div>
+      </div>
+ 
+    </div>
+ 
+    <!-- Map + Side Panel -->
+    <div class="map-layout">
+ 
+      <!-- Map -->
+      <div class="map-container">
+        <div class="map-label">CRIME HOTSPOT MAP</div>
+        <div class="map-sublabel">Circle colour = risk intensity across the area</div>
+        <div id="place-map" class="leaflet-map"></div>
+        <div class="map-legend">
+          <span class="leg-item"><span class="leg-dot high"></span> High Risk</span>
+          <span class="leg-item"><span class="leg-dot medium"></span> Medium Risk</span>
+          <span class="leg-item"><span class="leg-dot low"></span> Low Risk</span>
+        </div>
+      </div>
+ 
+      <!-- Side panel -->
+      <div class="side-panel">
+        <div class="panel-block">
+          <div class="panel-title">CRIME PROFILE</div>
+          <div class="profile-row">
+            <span class="profile-label">Type</span>
+            <span class="profile-val" id="sp-crime">—</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Risk Level</span>
+            <span class="profile-val risk-badge" id="sp-risk">—</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Peak Window</span>
+            <span class="profile-val" id="sp-time">—</span>
+          </div>
+        </div>
+ 
+        <div class="panel-block">
+          <div class="panel-title">SAFETY ADVISORY</div>
+          <div class="advisory-text" id="advisory-text">—</div>
+        </div>
+ 
+        <div class="panel-block">
+          <div class="panel-title">RISK GAUGE</div>
+          <div class="gauge-wrap">
+            <div class="gauge-bar">
+              <div class="gauge-fill" id="gauge-fill"></div>
+            </div>
+            <div class="gauge-labels">
+              <span>LOW</span><span>MEDIUM</span><span>HIGH</span>
+            </div>
+          </div>
+        </div>
+      </div>
+ 
+    </div>
+  </main>
+ 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const place  = params.get('place') || '';
+ 
+    const advisories = {
+      High:   "⚠️ HIGH RISK ZONE: Avoid this area especially during night hours. If travel is necessary, use well-lit main roads and stay alert. Do not travel alone.",
+      Medium: "⚡ MODERATE RISK: Exercise caution in this area. Remain aware of surroundings, avoid isolated streets after dark, and secure valuables.",
+      Low:    "✅ LOWER RISK: This area shows relatively low crime density. Standard precautions apply — stay aware and trust your instincts."
+    };
+ 
+    async function loadData() {
+      try {
+        const res  = await fetch('/api/predict/place', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ place })
+        });
+        const data = await res.json();
+ 
+        if (data.error) { alert(data.error); window.location.href='/'; return; }
+ 
+        // Fill UI
+        document.getElementById('place-title').textContent = data.place.toUpperCase();
+        document.getElementById('val-crime').textContent   = data.crime;
+        document.getElementById('val-risk').textContent    = data.risk.toUpperCase();
+        document.getElementById('val-time').textContent    = data.peak_time;
+        document.getElementById('val-coords').textContent  = `${data.lat.toFixed(4)}, ${data.lon.toFixed(4)}`;
+ 
+        document.getElementById('sp-crime').textContent = data.crime;
+        document.getElementById('sp-risk').textContent  = data.risk;
+        document.getElementById('sp-time').textContent  = data.peak_time;
+        document.getElementById('sp-risk').className    = 'profile-val risk-badge risk-' + data.risk.toLowerCase();
+        document.getElementById('val-risk').className   = 'metric-value risk-' + data.risk.toLowerCase();
+        document.getElementById('advisory-text').textContent = advisories[data.risk] || advisories.Low;
+ 
+        // Gauge
+        const gaugeMap = { Low: '18%', Medium: '52%', High: '88%' };
+        const gaugeCls = { Low: 'gauge-low', Medium: 'gauge-med', High: 'gauge-high' };
+        const gf = document.getElementById('gauge-fill');
+        gf.style.width = gaugeMap[data.risk] || '18%';
+        gf.className   = 'gauge-fill ' + (gaugeCls[data.risk] || 'gauge-low');
+ 
+        // Show main
+        document.getElementById('loading-overlay').style.display = 'none';
+        document.getElementById('results-main').style.display    = 'block';
+ 
+        // Build map
+        buildMap(data);
+ 
+      } catch(err) {
+        console.error(err);
+        alert('Failed to fetch prediction. Is the Flask server running?');
+      }
+    }
+ 
+    function buildMap(data) {
+      const map = L.map('place-map').setView([data.lat, data.lon], 13);
+ 
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '© OpenStreetMap © CartoDB', maxZoom: 18
+      }).addTo(map);
+ 
+      const colorMap = { High: '#ff3b3b', Medium: '#ff9f43', Low: '#26de81' };
+ 
+      data.heatmap.forEach(pt => {
+        L.circleMarker([pt.lat, pt.lon], {
+          radius: 6,
+          color: colorMap[pt.risk] || '#aaa',
+          fillColor: colorMap[pt.risk] || '#aaa',
+          fillOpacity: 0.55,
+          weight: 0
+        }).addTo(map);
+      });
+ 
+      // Centre marker
+      const pulseIcon = L.divIcon({
+        className: '',
+        html: `<div class="pulse-marker"></div>`,
+        iconSize: [20, 20], iconAnchor: [10, 10]
+      });
+      L.marker([data.lat, data.lon], { icon: pulseIcon })
+        .addTo(map)
+        .bindPopup(`<b>${data.place}</b><br>Risk: ${data.risk}<br>Crime: ${data.crime}`)
+        .openPopup();
+    }
+ 
+    loadData();
+  </script>
+</body>
+</html>
